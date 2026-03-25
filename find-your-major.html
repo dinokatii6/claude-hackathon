@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Find Your Major — Purdue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #cfb991;
+      --gold-dark: #b8a274;
+      --black: #000000;
+      --paper: #faf8f3;
+      --text: #1a1a1a;
+      --muted: #5c5c5c;
+      --line: rgba(0, 0, 0, 0.1);
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+      --radius: 14px;
+      --font-display: "Instrument Serif", Georgia, serif;
+      --font-body: "Source Sans 3", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background: var(--paper);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .app-header {
+      background: var(--black);
+      color: var(--gold);
+      padding: 1.25rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 3px solid var(--gold);
+    }
+    .app-header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+    .brand span { color: #fff; font-style: italic; font-weight: 400; }
+    .phase-badge {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      opacity: 0.9;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 7rem;
+    }
+
+    .intro {
+      margin-bottom: 1.75rem;
+    }
+    .intro h2 {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 400;
+      margin: 0 0 0.5rem;
+      color: var(--black);
+    }
+    .intro p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    .counter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 0.85rem 1rem;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .counter-bar strong {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      color: var(--black);
+    }
+    .counter-bar .hint {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .college-block {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .college-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      width: 100%;
+      padding: 1rem 1.1rem;
+      background: linear-gradient(135deg, #1a1a1a 0%, #000 100%);
+      color: var(--gold);
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: left;
+      transition: filter 0.2s;
+    }
+    .college-head:hover { filter: brightness(1.08); }
+    .college-head .chev {
+      font-size: 0.7rem;
+      transition: transform 0.3s ease;
+      flex-shrink: 0;
+    }
+    .college-block.open .college-head .chev { transform: rotate(180deg); }
+    .college-body {
+      display: none;
+      padding: 1rem 1.1rem 1.15rem;
+      border-top: 1px solid var(--line);
+    }
+    .college-block.open .college-body { display: block; }
+
+    .college-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .btn-ghost {
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--black);
+      background: transparent;
+      color: var(--black);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-ghost:hover {
+      background: var(--black);
+      color: var(--gold);
+    }
+
+    .major-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .major-pill {
+      --pill-bg: #fff8e8;
+      border: 2px solid rgba(207, 185, 145, 0.6);
+      background: var(--pill-bg);
+      color: var(--black);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.45rem 0.75rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease,
+        opacity 0.25s ease, filter 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .major-pill:hover:not(.crossed) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      border-color: var(--gold-dark);
+    }
+    .major-pill.crossed {
+      opacity: 0.45;
+      filter: grayscale(0.85);
+      border-color: #ccc;
+      background: #e8e8e8;
+      animation: strike-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .major-pill.crossed .pill-text {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: var(--black);
+    }
+    @keyframes strike-pop {
+      0% { transform: scale(1); }
+      40% { transform: scale(0.94) rotate(-0.5deg); }
+      100% { transform: scale(1); }
+    }
+    .major-pill.uncross {
+      animation: uncross-pop 0.4s ease;
+    }
+    @keyframes uncross-pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .sticky-cta {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--paper) 70%, transparent);
+      z-index: 90;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .sticky-cta .btn-primary {
+      pointer-events: auto;
+    }
+    .btn-primary {
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 0.9rem 2rem;
+      border: none;
+      border-radius: 999px;
+      background: var(--black);
+      color: var(--gold);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.2);
+    }
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Quiz */
+    #view-quiz { display: none; }
+    #view-quiz.active { display: block; }
+    #view-elimination.hidden { display: none; }
+
+    .quiz-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 2rem 1.75rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .quiz-progress-wrap {
+      margin-bottom: 1.5rem;
+    }
+    .quiz-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    .quiz-progress-track {
+      height: 6px;
+      background: #e5e0d5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+    .quiz-question {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 3.5vw, 1.75rem);
+      font-weight: 400;
+      line-height: 1.35;
+      margin: 0 0 1.25rem;
+      color: var(--black);
+    }
+    .quiz-sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin: -0.5rem 0 1.25rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .quiz-opt {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 500;
+      text-align: left;
+      padding: 1rem 1.15rem;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+    .quiz-opt:hover {
+      border-color: var(--gold-dark);
+      background: #fff;
+      transform: translateX(4px);
+    }
+
+    .quiz-slide {
+      animation: quizIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes quizIn {
+      from {
+        opacity: 0;
+        transform: translateX(28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Results */
+    #view-results { display: none; }
+    #view-results.active { display: block; }
+
+    .results-head {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .results-head h2 {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      margin: 0 0 0.5rem;
+    }
+    .results-head p {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .result-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .result-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .result-card.top {
+      border: 2px solid var(--gold-dark);
+      background: linear-gradient(135deg, #fffef8 0%, #fff 50%);
+      box-shadow: 0 8px 28px rgba(207, 185, 145, 0.35);
+    }
+    .result-card .rank {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .result-card.top .rank { color: var(--black); }
+    .result-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      margin: 0 0 0.25rem;
+      font-weight: 400;
+    }
+    .result-card .college-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--black);
+      background: var(--gold);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.65rem;
+    }
+    .result-card p.desc {
+      margin: 0 0 1rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .fit-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .fit-bar-wrap {
+      flex: 1;
+      height: 10px;
+      background: #e8e4db;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fit-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--black), #333);
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+    .result-card.top .fit-bar {
+      background: linear-gradient(90deg, #5c4a2a, var(--gold-dark));
+    }
+    .fit-pct {
+      font-weight: 700;
+      font-size: 1rem;
+      min-width: 3.5rem;
+      text-align: right;
+      color: var(--black);
+    }
+
+    .results-actions {
+      margin-top: 2rem;
+      text-align: center;
+    }
+    .results-actions .btn-primary {
+      background: var(--gold);
+      color: var(--black);
+    }
+    .results-actions .btn-primary:hover:not(:disabled) {
+      background: var(--gold-dark);
+    }
+
+    footer.note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 1rem;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div>
+        <div class="brand">Find Your <span>Major</span></div>
+        <div class="phase-badge" id="phase-label">Purdue · Phase 1 — Explore</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-elimination">
+      <div class="intro">
+        <h2>Cross off majors you would not consider</h2>
+        <p>
+          Tap a major to strike it out. Everything left stays in the running. When you are ready,
+          take a short quiz—we will rank what is left by fit.
+        </p>
+      </div>
+
+      <div class="counter-bar">
+        <div>
+          <strong id="remain-count">0</strong> majors still in consideration
+        </div>
+        <div class="hint" id="counter-hint">Keep at least 3 to continue.</div>
+      </div>
+
+      <div id="colleges-root"></div>
+    </section>
+
+    <section id="view-quiz">
+      <div class="intro">
+        <h2>A few questions to narrow things down</h2>
+        <p>There are no wrong answers—pick what feels most like you.</p>
+      </div>
+      <div class="quiz-card">
+        <div class="quiz-progress-wrap">
+          <div class="quiz-progress-label">
+            <span>Progress</span>
+            <span id="quiz-progress-text">1 / 10</span>
+          </div>
+          <div class="quiz-progress-track">
+            <div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 10%"></div>
+          </div>
+        </div>
+        <div id="quiz-inner" class="quiz-slide"></div>
+      </div>
+    </section>
+
+    <section id="view-results">
+      <div class="results-head">
+        <h2>Your matches</h2>
+        <p>Majors you kept, ordered by quiz fit. Explore programs on campus to learn more.</p>
+      </div>
+      <div class="result-grid" id="results-root"></div>
+      <div class="results-actions">
+        <button type="button" class="btn-primary" id="btn-start-over">Start Over</button>
+      </div>
+    </section>
+
+    <p class="note">Unofficial exploratory tool. Always confirm requirements with Purdue Academic Catalog and advisors.</p>
+  </main>
+
+  <div class="sticky-cta" id="sticky-wrap">
+    <button type="button" class="btn-primary" id="btn-start-quiz" disabled>Start Quiz →</button>
+  </div>
+
+  <script>
+(function () {
+  /** @typedef {{ id: string, name: string, desc: string, w: Record<string, number> }} Major */
+  /** @type {{ college: string, majors: Omit<Major, never>[] }[]} */
+  const COLLEGES = [
+    {
+      college: "College of Engineering",
+      majors: [
+        { id: "aae", name: "Aeronautical & Astronautical Engineering", desc: "Designs aircraft, spacecraft, and systems for flight and space exploration.", w: { people: 0.25, data: 0.35, physical: 0.5, mathHi: 1, create: 0.45, analyze: 0.45, help: 0.15, desk: 0.35, lab: 0.4, outdoor: 0.05, public: 0.2, salary: 0.55, passion: 0.4, writing: 0.2, entrepreneurial: 0.35, structured: 0.65, ambiguityHi: 0.55 } },
+        { id: "bme", name: "Biomedical Engineering", desc: "Applies engineering principles to health—devices, imaging, and therapies.", w: { people: 0.35, data: 0.35, physical: 0.35, mathHi: 0.85, create: 0.4, analyze: 0.45, help: 0.75, desk: 0.35, lab: 0.55, outdoor: 0.05, public: 0.15, salary: 0.5, passion: 0.65, writing: 0.3, entrepreneurial: 0.3, structured: 0.6, ambiguityHi: 0.5 } },
+        { id: "che", name: "Chemical Engineering", desc: "Scales processes for chemicals, energy, materials, and pharmaceuticals.", w: { people: 0.2, data: 0.45, physical: 0.45, mathHi: 0.9, create: 0.35, analyze: 0.55, help: 0.25, desk: 0.4, lab: 0.45, outdoor: 0.1, public: 0.1, salary: 0.65, passion: 0.35, writing: 0.25, entrepreneurial: 0.25, structured: 0.75, ambiguityHi: 0.45 } },
+        { id: "ce", name: "Civil Engineering", desc: "Plans and builds infrastructure—transportation, water, and resilient cities.", w: { people: 0.4, data: 0.35, physical: 0.55, mathHi: 0.75, create: 0.35, analyze: 0.5, help: 0.55, desk: 0.45, lab: 0.25, outdoor: 0.45, public: 0.35, salary: 0.55, passion: 0.45, writing: 0.35, entrepreneurial: 0.2, structured: 0.7, ambiguityHi: 0.4 } },
+        { id: "ece", name: "Electrical & Computer Engineering", desc: "Hardware, embedded systems, signals, and computing close to the physical layer.", w: { people: 0.2, data: 0.55, physical: 0.45, mathHi: 0.9, create: 0.45, analyze: 0.55, help: 0.2, desk: 0.5, lab: 0.55, outdoor: 0.03, public: 0.1, salary: 0.65, passion: 0.45, writing: 0.2, entrepreneurial: 0.35, structured: 0.65, ambiguityHi: 0.55 } },
+        { id: "ie", name: "Industrial Engineering", desc: "Improves complex systems—operations, quality, supply chain, and human factors.", w: { people: 0.45, data: 0.55, physical: 0.25, mathHi: 0.8, create: 0.3, analyze: 0.65, help: 0.4, desk: 0.55, lab: 0.2, outdoor: 0.08, public: 0.35, salary: 0.6, passion: 0.4, writing: 0.35, entrepreneurial: 0.25, structured: 0.75, ambiguityHi: 0.45 } },
+        { id: "me", name: "Mechanical Engineering", desc: "Machines, energy, robotics, and thermofluids across many industries.", w: { people: 0.25, data: 0.35, physical: 0.65, mathHi: 0.85, create: 0.5, analyze: 0.45, help: 0.2, desk: 0.35, lab: 0.5, outdoor: 0.15, public: 0.12, salary: 0.6, passion: 0.45, writing: 0.22, entrepreneurial: 0.3, structured: 0.65, ambiguityHi: 0.5 } },
+        { id: "mse", name: "Materials Engineering", desc: "Structures materials at micro scales for performance in products and manufacturing.", w: { people: 0.18, data: 0.42, physical: 0.55, mathHi: 0.88, create: 0.45, analyze: 0.55, help: 0.18, desk: 0.38, lab: 0.62, outdoor: 0.05, public: 0.08, salary: 0.58, passion: 0.48, writing: 0.28, entrepreneurial: 0.22, structured: 0.7, ambiguityHi: 0.52 } },
+        { id: "nee", name: "Nuclear Engineering", desc: "Energy, radiation applications, safety, and advanced reactor concepts.", w: { people: 0.15, data: 0.45, physical: 0.5, mathHi: 0.95, create: 0.3, analyze: 0.65, help: 0.35, desk: 0.45, lab: 0.5, outdoor: 0.05, public: 0.15, salary: 0.62, passion: 0.42, writing: 0.3, entrepreneurial: 0.18, structured: 0.78, ambiguityHi: 0.48 } },
+      ],
+    },
+    {
+      college: "Polytechnic Institute",
+      majors: [
+        { id: "at", name: "Aviation Technology", desc: "Professional flight operations, aerospace systems, and aviation management paths.", w: { people: 0.45, data: 0.25, physical: 0.45, mathHi: 0.5, create: 0.25, analyze: 0.35, help: 0.4, desk: 0.3, lab: 0.35, outdoor: 0.4, public: 0.55, salary: 0.45, passion: 0.55, writing: 0.25, entrepreneurial: 0.2, structured: 0.65, ambiguityHi: 0.35 } },
+        { id: "cimt", name: "Computer & Information Technology", desc: "IT infrastructure, systems integration, cybersecurity, and technology deployment.", w: { people: 0.35, data: 0.6, physical: 0.15, mathHi: 0.55, create: 0.35, analyze: 0.55, help: 0.5, desk: 0.65, lab: 0.3, outdoor: 0.03, public: 0.4, salary: 0.58, passion: 0.42, writing: 0.32, entrepreneurial: 0.28, structured: 0.72, ambiguityHi: 0.42 } },
+        { id: "bct", name: "Building Construction Management", desc: "Leads building projects from planning through delivery on active job sites.", w: { people: 0.65, data: 0.25, physical: 0.55, mathHi: 0.45, create: 0.35, analyze: 0.4, help: 0.45, desk: 0.35, lab: 0.1, outdoor: 0.55, public: 0.6, salary: 0.55, passion: 0.45, writing: 0.35, entrepreneurial: 0.45, structured: 0.55, ambiguityHi: 0.45 } },
+        { id: "mechtech", name: "Mechanical Engineering Technology", desc: "Hands-on design and manufacturing with industry-ready technical skills.", w: { people: 0.35, data: 0.35, physical: 0.65, mathHi: 0.6, create: 0.55, analyze: 0.42, help: 0.28, desk: 0.38, lab: 0.55, outdoor: 0.2, public: 0.25, salary: 0.52, passion: 0.5, writing: 0.25, entrepreneurial: 0.32, structured: 0.65, ambiguityHi: 0.42 } },
+        { id: "supp", name: "Supply Chain & Sales Engineering Technology", desc: "Connects technical products with operations, logistics, and customer needs.", w: { people: 0.55, data: 0.45, physical: 0.2, mathHi: 0.5, create: 0.28, analyze: 0.52, help: 0.45, desk: 0.55, lab: 0.12, outdoor: 0.15, public: 0.55, salary: 0.55, passion: 0.4, writing: 0.38, entrepreneurial: 0.38, structured: 0.68, ambiguityHi: 0.38 } },
+      ],
+    },
+    {
+      college: "College of Science",
+      majors: [
+        { id: "biochem", name: "Biochemistry", desc: "Chemistry of living systems—molecules, pathways, and biomedical science foundations.", w: { people: 0.15, data: 0.42, physical: 0.35, mathHi: 0.85, create: 0.22, analyze: 0.72, help: 0.35, desk: 0.4, lab: 0.65, outdoor: 0.03, public: 0.1, salary: 0.48, passion: 0.62, writing: 0.35, entrepreneurial: 0.2, structured: 0.68, ambiguityHi: 0.55 } },
+        { id: "bio", name: "Biology", desc: "Life at scales from molecules to ecosystems with lab and field angles.", w: { people: 0.22, data: 0.35, physical: 0.32, mathHi: 0.65, create: 0.2, analyze: 0.55, help: 0.55, desk: 0.38, lab: 0.52, outdoor: 0.35, public: 0.18, salary: 0.4, passion: 0.7, writing: 0.42, entrepreneurial: 0.18, structured: 0.55, ambiguityHi: 0.58 } },
+        { id: "chem", name: "Chemistry", desc: "Matter, reactions, and instrumentation spanning research and industry.", w: { people: 0.12, data: 0.38, physical: 0.42, mathHi: 0.88, create: 0.3, analyze: 0.7, help: 0.22, desk: 0.35, lab: 0.72, outdoor: 0.03, public: 0.08, salary: 0.5, passion: 0.62, writing: 0.38, entrepreneurial: 0.22, structured: 0.72, ambiguityHi: 0.6 } },
+        { id: "cs", name: "Computer Science", desc: "Algorithms, software systems, AI, and theory for building reliable programs.", w: { people: 0.18, data: 0.72, physical: 0.08, mathHi: 0.88, create: 0.55, analyze: 0.62, help: 0.2, desk: 0.78, lab: 0.2, outdoor: 0.02, public: 0.12, salary: 0.78, passion: 0.55, writing: 0.25, entrepreneurial: 0.5, structured: 0.55, ambiguityHi: 0.62 } },
+        { id: "math", name: "Mathematics", desc: "Proof, modeling, and computation with applications across science and finance.", w: { people: 0.12, data: 0.5, physical: 0.08, mathHi: 0.98, create: 0.35, analyze: 0.85, help: 0.22, desk: 0.82, lab: 0.08, outdoor: 0.02, public: 0.1, salary: 0.58, passion: 0.65, writing: 0.42, entrepreneurial: 0.22, structured: 0.72, ambiguityHi: 0.75 } },
+        { id: "phys", name: "Physics", desc: "Fundamental laws of nature with strong mathematical and experimental training.", w: { people: 0.1, data: 0.45, physical: 0.45, mathHi: 0.95, create: 0.28, analyze: 0.78, help: 0.18, desk: 0.55, lab: 0.55, outdoor: 0.05, public: 0.1, salary: 0.52, passion: 0.68, writing: 0.38, entrepreneurial: 0.2, structured: 0.7, ambiguityHi: 0.72 } },
+        { id: "stats", name: "Statistics", desc: "Data modeling, inference, and decision-making under uncertainty.", w: { people: 0.22, data: 0.88, physical: 0.05, mathHi: 0.9, create: 0.25, analyze: 0.88, help: 0.32, desk: 0.75, lab: 0.22, outdoor: 0.03, public: 0.18, salary: 0.68, passion: 0.5, writing: 0.35, entrepreneurial: 0.28, structured: 0.75, ambiguityHi: 0.55 } },
+        { id: "earth", name: "Earth, Atmospheric, and Planetary Sciences", desc: "Planets, climate, geology, and environmental systems through observation and models.", w: { people: 0.2, data: 0.45, physical: 0.5, mathHi: 0.78, create: 0.22, analyze: 0.68, help: 0.42, desk: 0.42, lab: 0.48, outdoor: 0.45, public: 0.15, salary: 0.45, passion: 0.72, writing: 0.45, entrepreneurial: 0.18, structured: 0.52, ambiguityHi: 0.68 } },
+      ],
+    },
+    {
+      college: "College of Liberal Arts",
+      majors: [
+        { id: "comm", name: "Communication", desc: "Strategic messaging, media, and organizational communication across contexts.", w: { people: 0.75, data: 0.22, physical: 0.08, mathHi: 0.25, create: 0.55, analyze: 0.42, help: 0.52, desk: 0.45, lab: 0.08, outdoor: 0.12, public: 0.72, salary: 0.38, passion: 0.68, writing: 0.7, entrepreneurial: 0.42, structured: 0.45, ambiguityHi: 0.55 } },
+        { id: "eng", name: "English", desc: "Literature, rhetoric, and creative writing with sharp reading and argument skills.", w: { people: 0.4, data: 0.18, physical: 0.05, mathHi: 0.22, create: 0.72, analyze: 0.68, help: 0.45, desk: 0.72, lab: 0.02, outdoor: 0.08, public: 0.25, salary: 0.32, passion: 0.82, writing: 0.95, entrepreneurial: 0.28, structured: 0.4, ambiguityHi: 0.78 } },
+        { id: "hist", name: "History", desc: "Interprets past societies and sources to understand change and power.", w: { people: 0.38, data: 0.25, physical: 0.06, mathHi: 0.28, create: 0.35, analyze: 0.82, help: 0.48, desk: 0.78, lab: 0.02, outdoor: 0.12, public: 0.35, salary: 0.3, passion: 0.78, writing: 0.85, entrepreneurial: 0.2, structured: 0.42, ambiguityHi: 0.7 } },
+        { id: "langs", name: "Languages & Cultures", desc: "Deep language study and cultural fluency for global careers and scholarship.", w: { people: 0.55, data: 0.2, physical: 0.08, mathHi: 0.22, create: 0.42, analyze: 0.55, help: 0.58, desk: 0.65, lab: 0.05, outdoor: 0.18, public: 0.45, salary: 0.32, passion: 0.75, writing: 0.65, entrepreneurial: 0.25, structured: 0.48, ambiguityHi: 0.62 } },
+        { id: "phil", name: "Philosophy", desc: "Logic, ethics, and argument—rigorous thinking about hard questions.", w: { people: 0.32, data: 0.28, physical: 0.05, mathHi: 0.45, create: 0.38, analyze: 0.88, help: 0.42, desk: 0.85, lab: 0.02, outdoor: 0.05, public: 0.22, salary: 0.28, passion: 0.8, writing: 0.82, entrepreneurial: 0.18, structured: 0.45, ambiguityHi: 0.85 } },
+        { id: "pol", name: "Political Science", desc: "Institutions, behavior, and policy in the U.S. and internationally.", w: { people: 0.45, data: 0.35, physical: 0.05, mathHi: 0.35, create: 0.22, analyze: 0.72, help: 0.65, desk: 0.7, lab: 0.03, outdoor: 0.08, public: 0.55, salary: 0.38, passion: 0.68, writing: 0.78, entrepreneurial: 0.22, structured: 0.5, ambiguityHi: 0.58 } },
+        { id: "psych", name: "Psychological Sciences", desc: "Human behavior, cognition, and research methods spanning science and practice.", w: { people: 0.62, data: 0.45, physical: 0.08, mathHi: 0.52, create: 0.25, analyze: 0.65, help: 0.78, desk: 0.58, lab: 0.45, outdoor: 0.1, public: 0.45, salary: 0.42, passion: 0.72, writing: 0.58, entrepreneurial: 0.22, structured: 0.55, ambiguityHi: 0.52 } },
+        { id: "soci", name: "Sociology", desc: "Patterns in society—inequality, organizations, and social change.", w: { people: 0.55, data: 0.42, physical: 0.05, mathHi: 0.42, create: 0.22, analyze: 0.78, help: 0.72, desk: 0.72, lab: 0.12, outdoor: 0.2, public: 0.48, salary: 0.35, passion: 0.72, writing: 0.72, entrepreneurial: 0.2, structured: 0.48, ambiguityHi: 0.62 } },
+      ],
+    },
+    {
+      college: "Krannert School of Management",
+      majors: [
+        { id: "acct", name: "Accounting", desc: "Financial reporting, assurance, and decision support trusted by markets.", w: { people: 0.35, data: 0.62, physical: 0.05, mathHi: 0.65, create: 0.18, analyze: 0.78, help: 0.28, desk: 0.82, lab: 0.03, outdoor: 0.02, public: 0.25, salary: 0.72, passion: 0.38, writing: 0.45, entrepreneurial: 0.32, structured: 0.85, ambiguityHi: 0.28 } },
+        { id: "econ", name: "Economics", desc: "Markets, incentives, and policy with quantitative reasoning at the core.", w: { people: 0.22, data: 0.72, physical: 0.05, mathHi: 0.8, create: 0.15, analyze: 0.88, help: 0.25, desk: 0.85, lab: 0.04, outdoor: 0.03, public: 0.18, salary: 0.68, passion: 0.5, writing: 0.58, entrepreneurial: 0.25, structured: 0.72, ambiguityHi: 0.48 } },
+        { id: "fin", name: "Finance", desc: "Capital markets, corporate finance, and investment decision-making.", w: { people: 0.4, data: 0.7, physical: 0.05, mathHi: 0.75, create: 0.2, analyze: 0.75, help: 0.22, desk: 0.8, lab: 0.02, outdoor: 0.02, public: 0.35, salary: 0.82, passion: 0.42, writing: 0.38, entrepreneurial: 0.38, structured: 0.78, ambiguityHi: 0.35 } },
+        { id: "mkt", name: "Marketing", desc: "Customer insight, brand strategy, and growth in competitive markets.", w: { people: 0.72, data: 0.48, physical: 0.08, mathHi: 0.45, create: 0.68, analyze: 0.52, help: 0.42, desk: 0.55, lab: 0.08, outdoor: 0.12, public: 0.62, salary: 0.55, passion: 0.55, writing: 0.62, entrepreneurial: 0.58, structured: 0.48, ambiguityHi: 0.52 } },
+        { id: "mgmt", name: "General Management", desc: "Leadership, strategy, and organizational behavior across industries.", w: { people: 0.78, data: 0.38, physical: 0.08, mathHi: 0.48, create: 0.35, analyze: 0.58, help: 0.55, desk: 0.62, lab: 0.04, outdoor: 0.08, public: 0.58, salary: 0.62, passion: 0.48, writing: 0.52, entrepreneurial: 0.55, structured: 0.62, ambiguityHi: 0.5 } },
+        { id: "scm", name: "Supply Chain & Operations Management", desc: "End-to-end flows of goods, services, and information.", w: { people: 0.48, data: 0.68, physical: 0.25, mathHi: 0.65, create: 0.22, analyze: 0.72, help: 0.32, desk: 0.68, lab: 0.12, outdoor: 0.15, public: 0.35, salary: 0.65, passion: 0.42, writing: 0.4, entrepreneurial: 0.28, structured: 0.8, ambiguityHi: 0.38 } },
+      ],
+    },
+    {
+      college: "College of Agriculture",
+      majors: [
+        { id: "agbus", name: "Agricultural Economics", desc: "Markets, policy, and business decisions across food and ag systems.", w: { people: 0.42, data: 0.68, physical: 0.25, mathHi: 0.65, create: 0.18, analyze: 0.75, help: 0.38, desk: 0.65, lab: 0.12, outdoor: 0.35, public: 0.35, salary: 0.52, passion: 0.55, writing: 0.52, entrepreneurial: 0.35, structured: 0.65, ambiguityHi: 0.4 } },
+        { id: "agbio", name: "Agronomy", desc: "Crop systems, soils, and sustainable field production.", w: { people: 0.25, data: 0.32, physical: 0.62, mathHi: 0.55, create: 0.22, analyze: 0.55, help: 0.55, desk: 0.32, lab: 0.45, outdoor: 0.72, public: 0.18, salary: 0.38, passion: 0.68, writing: 0.38, entrepreneurial: 0.22, structured: 0.5, ambiguityHi: 0.5 } },
+        { id: "ansci", name: "Animal Sciences", desc: "Animal biology, nutrition, and industry from farm to companion species.", w: { people: 0.35, data: 0.35, physical: 0.55, mathHi: 0.55, create: 0.25, analyze: 0.52, help: 0.62, desk: 0.35, lab: 0.5, outdoor: 0.55, public: 0.22, salary: 0.4, passion: 0.72, writing: 0.35, entrepreneurial: 0.28, structured: 0.52, ambiguityHi: 0.42 } },
+        { id: "fsci", name: "Food Science", desc: "Safety, chemistry, and product development across the food industry.", w: { people: 0.28, data: 0.48, physical: 0.45, mathHi: 0.7, create: 0.42, analyze: 0.62, help: 0.38, desk: 0.4, lab: 0.68, outdoor: 0.08, public: 0.15, salary: 0.52, passion: 0.55, writing: 0.35, entrepreneurial: 0.32, structured: 0.68, ambiguityHi: 0.4 } },
+        { id: "forestry", name: "Forestry & Natural Resources", desc: "Ecosystem stewardship, conservation, and sustainable land use.", w: { people: 0.38, data: 0.35, physical: 0.55, mathHi: 0.48, create: 0.22, analyze: 0.58, help: 0.72, desk: 0.38, lab: 0.35, outdoor: 0.78, public: 0.35, salary: 0.35, passion: 0.78, writing: 0.52, entrepreneurial: 0.2, structured: 0.45, ambiguityHi: 0.55 } },
+      ],
+    },
+    {
+      college: "College of Health & Human Sciences",
+      majors: [
+        { id: "hdfs", name: "Human Development & Family Studies", desc: "Lifespan development, families, and human services contexts.", w: { people: 0.88, data: 0.28, physical: 0.1, mathHi: 0.35, create: 0.28, analyze: 0.48, help: 0.92, desk: 0.48, lab: 0.22, outdoor: 0.1, public: 0.65, salary: 0.32, passion: 0.82, writing: 0.62, entrepreneurial: 0.22, structured: 0.48, ambiguityHi: 0.48 } },
+        { id: "nur", name: "Nursing", desc: "Clinical care, evidence-based practice, and patient advocacy.", w: { people: 0.85, data: 0.38, physical: 0.35, mathHi: 0.55, create: 0.18, analyze: 0.58, help: 0.95, desk: 0.32, lab: 0.65, outdoor: 0.05, public: 0.55, salary: 0.58, passion: 0.78, writing: 0.48, entrepreneurial: 0.15, structured: 0.72, ambiguityHi: 0.38 } },
+        { id: "nutr", name: "Nutrition Science", desc: "Diet, metabolism, and community health through science and practice.", w: { people: 0.58, data: 0.55, physical: 0.22, mathHi: 0.72, create: 0.28, analyze: 0.68, help: 0.75, desk: 0.48, lab: 0.55, outdoor: 0.12, public: 0.48, salary: 0.42, passion: 0.75, writing: 0.52, entrepreneurial: 0.22, structured: 0.62, ambiguityHi: 0.4 } },
+        { id: "htm", name: "Hospitality & Tourism Management", desc: "Guest experiences, operations, and leadership in service industries.", w: { people: 0.92, data: 0.28, physical: 0.18, mathHi: 0.35, create: 0.55, analyze: 0.4, help: 0.65, desk: 0.42, lab: 0.08, outdoor: 0.22, public: 0.85, salary: 0.42, passion: 0.62, writing: 0.45, entrepreneurial: 0.62, structured: 0.45, ambiguityHi: 0.52 } },
+        { id: "phhp", name: "Public Health", desc: "Population health, prevention, and systems that keep communities well.", w: { people: 0.68, data: 0.48, physical: 0.12, mathHi: 0.58, create: 0.22, analyze: 0.65, help: 0.88, desk: 0.55, lab: 0.25, outdoor: 0.25, public: 0.72, salary: 0.45, passion: 0.78, writing: 0.62, entrepreneurial: 0.25, structured: 0.58, ambiguityHi: 0.48 } },
+      ],
+    },
+    {
+      college: "College of Education",
+      majors: [
+        { id: "eled", name: "Elementary Education", desc: "Prepares teachers to lead inclusive, engaging elementary classrooms.", w: { people: 0.95, data: 0.22, physical: 0.2, mathHi: 0.35, create: 0.55, analyze: 0.42, help: 0.95, desk: 0.42, lab: 0.18, outdoor: 0.22, public: 0.78, salary: 0.35, passion: 0.88, writing: 0.68, entrepreneurial: 0.12, structured: 0.52, ambiguityHi: 0.42 } },
+        { id: "sec-ed", name: "Secondary Education", desc: "Discipline depth plus pedagogy for middle and high school teaching.", w: { people: 0.88, data: 0.35, physical: 0.15, mathHi: 0.48, create: 0.48, analyze: 0.58, help: 0.92, desk: 0.55, lab: 0.25, outdoor: 0.15, public: 0.72, salary: 0.38, passion: 0.85, writing: 0.72, entrepreneurial: 0.12, structured: 0.58, ambiguityHi: 0.45 } },
+        { id: "sped", name: "Special Education", desc: "Supports learners with diverse needs through individualized strategies.", w: { people: 0.92, data: 0.32, physical: 0.18, mathHi: 0.35, create: 0.42, analyze: 0.52, help: 0.98, desk: 0.45, lab: 0.15, outdoor: 0.12, public: 0.65, salary: 0.38, passion: 0.92, writing: 0.62, entrepreneurial: 0.1, structured: 0.48, ambiguityHi: 0.48 } },
+      ],
+    },
+    {
+      college: "College of Pharmacy",
+      majors: [
+        { id: "pharm", name: "Pharmacy (Pharm.D.)", desc: "Patient-centered medication care, safety, and collaborative health teams.", w: { people: 0.75, data: 0.45, physical: 0.18, mathHi: 0.75, create: 0.15, analyze: 0.72, help: 0.92, desk: 0.38, lab: 0.58, outdoor: 0.02, public: 0.75, salary: 0.72, passion: 0.68, writing: 0.48, entrepreneurial: 0.2, structured: 0.82, ambiguityHi: 0.35 } },
+      ],
+    },
+    {
+      college: "College of Veterinary Medicine (Pre-Vet Path)",
+      majors: [
+        { id: "prevet", name: "Applied Biology / Pre-Veterinary Track", desc: "Rigorous science foundation oriented toward veterinary medicine and animal health careers. Note: DVM is a graduate professional program.", w: { people: 0.5, data: 0.4, physical: 0.55, mathHi: 0.8, create: 0.2, analyze: 0.72, help: 0.72, desk: 0.4, lab: 0.65, outdoor: 0.35, public: 0.35, salary: 0.5, passion: 0.85, writing: 0.45, entrepreneurial: 0.18, structured: 0.75, ambiguityHi: 0.45 } },
+      ],
+    },
+  ];
+
+  const QUIZ = [
+    {
+      q: "Do you prefer working with people, data, or physical things?",
+      sub: "Think about where you get energy day-to-day.",
+      options: [
+        { label: "People — teams, clients, classrooms, patients", boost: { people: 1, public: 0.35 } },
+        { label: "Data — patterns, code, spreadsheets, models", boost: { data: 1, desk: 0.25 } },
+        { label: "Physical things — machines, fieldwork, building", boost: { physical: 1, lab: 0.15, outdoor: 0.25 } },
+      ],
+    },
+    {
+      q: "How do you feel about heavy math or statistics coursework?",
+      sub: "No judgment—honesty helps us sort programs realistically.",
+      options: [
+        { label: "I like it and want a lot of it", boost: { mathHi: 1 } },
+        { label: "I can handle it if it has a clear purpose", boost: { mathHi: 0.55 } },
+        { label: "I would rather keep math lighter", boost: { mathHi: -0.5 } },
+      ],
+    },
+    {
+      q: "Are you more interested in creating things, analyzing things, or helping people?",
+      sub: "Pick the one that sounds most like you right now.",
+      options: [
+        { label: "Creating — designing, building, storytelling", boost: { create: 1 } },
+        { label: "Analyzing — research, debugging, evidence", boost: { analyze: 1 } },
+        { label: "Helping — teaching, caring, advocacy", boost: { help: 1 } },
+      ],
+    },
+    {
+      q: "Where would you rather work most days?",
+      sub: "Imagine a typical good Tuesday.",
+      options: [
+        { label: "Indoors at a desk or hybrid office", boost: { desk: 1 } },
+        { label: "In a lab or technical workspace", boost: { lab: 1 } },
+        { label: "Outdoors or in the field", boost: { outdoor: 1 } },
+        { label: "With the public — front-line service or outreach", boost: { public: 1, people: 0.25 } },
+      ],
+    },
+    {
+      q: "How important is salary potential versus passion alignment?",
+      sub: "There is room for both—choose your emphasis.",
+      options: [
+        { label: "Salary potential matters more to me", boost: { salary: 1 } },
+        { label: "Passion for the subject matters more", boost: { passion: 1 } },
+        { label: "I want a balance of both", boost: { salary: 0.45, passion: 0.45 } },
+      ],
+    },
+    {
+      q: "Do you enjoy writing and communication-heavy work?",
+      sub: "Think papers, decks, teaching, or public-facing messaging.",
+      options: [
+        { label: "Yes — I like explaining ideas in words", boost: { writing: 1 } },
+        { label: "Some — moderate is fine", boost: { writing: 0.45 } },
+        { label: "Not really — I prefer other modes", boost: { writing: -0.4 } },
+      ],
+    },
+    {
+      q: "Are you drawn to entrepreneurship or structured career paths?",
+      sub: "Startups and ambiguity versus ladders and credentials.",
+      options: [
+        { label: "Entrepreneurship and forging my own path", boost: { entrepreneurial: 1, ambiguityHi: 0.35 } },
+        { label: "Structured paths with clear progression", boost: { structured: 1, ambiguityHi: -0.2 } },
+        { label: "A mix — stability with room to experiment", boost: { entrepreneurial: 0.4, structured: 0.4 } },
+      ],
+    },
+    {
+      q: "How comfortable are you with ambiguity and open-ended problems?",
+      sub: "Some majors hand you tidy prompts; others hand you fog.",
+      options: [
+        { label: "Very comfortable — I like defining the problem", boost: { ambiguityHi: 1 } },
+        { label: "Somewhere in the middle", boost: { ambiguityHi: 0.4 } },
+        { label: "I prefer clearer rubrics and expectations", boost: { ambiguityHi: -0.55 } },
+      ],
+    },
+    {
+      q: "When work gets hard, what motivates you most?",
+      sub: "Last stretch—pick what feels true.",
+      options: [
+        { label: "Competition and measurable wins", boost: { salary: 0.35, analyze: 0.45, structured: 0.25 } },
+        { label: "Purpose and impact on others", boost: { help: 0.55, passion: 0.45 } },
+        { label: "Craft and mastery of a skill", boost: { create: 0.45, physical: 0.25, lab: 0.2 } },
+      ],
+    },
+    {
+      q: "How do you like to learn new material?",
+      sub: "This nudges toward lecture-lab blends versus discussion-heavy fields.",
+      options: [
+        { label: "Hands-on first, theory second", boost: { physical: 0.45, lab: 0.45 } },
+        { label: "Discussion, debate, and case stories", boost: { people: 0.35, writing: 0.35, public: 0.25 } },
+        { label: "Structured practice sets and incremental drills", boost: { structured: 0.5, mathHi: 0.35, desk: 0.2 } },
+      ],
+    },
+  ];
+
+  const majorById = {};
+  COLLEGES.forEach((c) => {
+    c.majors.forEach((m) => {
+      majorById[m.id] = { ...m, college: c.college };
+    });
+  });
+
+  let crossed = new Set();
+  let scores = {};
+  let quizIndex = 0;
+
+  const el = {
+    collegesRoot: document.getElementById("colleges-root"),
+    remain: document.getElementById("remain-count"),
+    hint: document.getElementById("counter-hint"),
+    sticky: document.getElementById("sticky-wrap"),
+    btnQuiz: document.getElementById("btn-start-quiz"),
+    phase: document.getElementById("phase-label"),
+    viewE: document.getElementById("view-elimination"),
+    viewQ: document.getElementById("view-quiz"),
+    viewR: document.getElementById("view-results"),
+    quizInner: document.getElementById("quiz-inner"),
+    progText: document.getElementById("quiz-progress-text"),
+    progFill: document.getElementById("quiz-progress-fill"),
+    resultsRoot: document.getElementById("results-root"),
+    btnOver: document.getElementById("btn-start-over"),
+  };
+
+  function totalMajors() {
+    return Object.keys(majorById).length;
+  }
+
+  function remainingCount() {
+    return totalMajors() - crossed.size;
+  }
+
+  function updateCounter() {
+    const n = remainingCount();
+    el.remain.textContent = String(n);
+    el.hint.textContent =
+      n < 3 ? "Keep at least 3 majors to start the quiz." : "You are set—start the quiz when ready.";
+    el.btnQuiz.disabled = n < 3;
+  }
+
+  function toggleMajor(id, pill) {
+    if (crossed.has(id)) {
+      crossed.delete(id);
+      pill.classList.remove("crossed");
+      pill.classList.add("uncross");
+      setTimeout(() => pill.classList.remove("uncross"), 400);
+    } else {
+      crossed.add(id);
+      pill.classList.add("crossed");
+    }
+    updateCounter();
+  }
+
+  function renderColleges() {
+    el.collegesRoot.innerHTML = "";
+    COLLEGES.forEach((block, bi) => {
+      const wrap = document.createElement("div");
+      wrap.className = "college-block" + (bi < 3 ? " open" : "");
+      const head = document.createElement("button");
+      head.type = "button";
+      head.className = "college-head";
+      head.innerHTML = `<span>${block.college}</span><span class="chev" aria-hidden="true">▼</span>`;
+      head.addEventListener("click", () => wrap.classList.toggle("open"));
+
+      const body = document.createElement("div");
+      body.className = "college-body";
+
+      const actions = document.createElement("div");
+      actions.className = "college-actions";
+      const btnSel = document.createElement("button");
+      btnSel.type = "button";
+      btnSel.className = "btn-ghost";
+      btnSel.textContent = "Select All";
+      btnSel.title = "Restore all majors in this section";
+      const btnDes = document.createElement("button");
+      btnDes.type = "button";
+      btnDes.className = "btn-ghost";
+      btnDes.textContent = "Deselect All";
+      btnDes.title = "Cross out all majors in this section";
+      btnSel.addEventListener("click", () => {
+        block.majors.forEach((m) => crossed.delete(m.id));
+        body.querySelectorAll(".major-pill").forEach((p) => p.classList.remove("crossed"));
+        updateCounter();
+      });
+      btnDes.addEventListener("click", () => {
+        block.majors.forEach((m) => crossed.add(m.id));
+        body.querySelectorAll(".major-pill").forEach((p) => p.classList.add("crossed"));
+        updateCounter();
+      });
+      actions.append(btnSel, btnDes);
+
+      const grid = document.createElement("div");
+      grid.className = "major-grid";
+      block.majors.forEach((m) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "major-pill" + (crossed.has(m.id) ? " crossed" : "");
+        pill.dataset.majorId = m.id;
+        pill.innerHTML = `<span class="pill-text">${m.name}</span>`;
+        pill.addEventListener("click", () => toggleMajor(m.id, pill));
+        grid.appendChild(pill);
+      });
+
+      body.append(actions, grid);
+      wrap.append(head, body);
+      el.collegesRoot.appendChild(wrap);
+    });
+    updateCounter();
+  }
+
+  function resetScores() {
+    scores = {};
+    Object.keys(majorById).forEach((id) => {
+      scores[id] = 0;
+    });
+  }
+
+  function applyBoost(majorId, boost) {
+    const m = majorById[majorId];
+    if (!m || crossed.has(majorId)) return;
+    const w = m.w;
+    let add = 0;
+    Object.keys(boost).forEach((k) => {
+      const b = boost[k];
+      if (typeof w[k] === "number" && typeof b === "number") {
+        if (b >= 0) add += w[k] * b * 28;
+        else add += (1 - w[k]) * Math.abs(b) * 14;
+      }
+    });
+    scores[majorId] += add;
+  }
+
+  function showPhase(which) {
+    el.viewE.classList.toggle("hidden", which !== "elim");
+    el.viewQ.classList.toggle("active", which === "quiz");
+    el.viewR.classList.toggle("active", which === "results");
+    el.sticky.style.display = which === "elim" ? "flex" : "none";
+    if (which === "elim") el.phase.textContent = "Purdue · Phase 1 — Explore";
+    else if (which === "quiz") el.phase.textContent = "Purdue · Phase 2 — Quiz";
+    else el.phase.textContent = "Purdue · Phase 3 — Results";
+    window.scrollTo({ top: 0, behavior: which === "elim" ? "auto" : "smooth" });
+  }
+
+  function renderQuizQuestion(i) {
+    const item = QUIZ[i];
+    const pct = ((i + 1) / QUIZ.length) * 100;
+    el.progText.textContent = `${i + 1} / ${QUIZ.length}`;
+    el.progFill.style.width = pct + "%";
+
+    el.quizInner.classList.remove("quiz-slide");
+    void el.quizInner.offsetWidth;
+    el.quizInner.classList.add("quiz-slide");
+
+    el.quizInner.innerHTML = "";
+    const h = document.createElement("h3");
+    h.className = "quiz-question";
+    h.textContent = item.q;
+    el.quizInner.appendChild(h);
+    const s = document.createElement("p");
+    s.className = "quiz-sub";
+    s.textContent = item.sub;
+    el.quizInner.appendChild(s);
+    const opts = document.createElement("div");
+    opts.className = "quiz-options";
+    item.options.forEach((opt) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "quiz-opt";
+      b.textContent = opt.label;
+      b.addEventListener("click", () => {
+        Object.keys(majorById).forEach((id) => applyBoost(id, opt.boost));
+        if (i + 1 >= QUIZ.length) showResults();
+        else {
+          quizIndex = i + 1;
+          renderQuizQuestion(quizIndex);
+        }
+      });
+      opts.appendChild(b);
+    });
+    el.quizInner.appendChild(opts);
+  }
+
+  function showResults() {
+    showPhase("results");
+    const activeIds = Object.keys(majorById).filter((id) => !crossed.has(id));
+    const rows = activeIds
+      .map((id) => ({ id, s: scores[id] || 0, ...majorById[id] }))
+      .sort((a, b) => b.s - a.s);
+    const vals = rows.map((r) => r.s);
+    const min = vals.length ? Math.min(...vals) : 0;
+    const max = vals.length ? Math.max(...vals) : 1;
+    const span = max - min || 1;
+
+    el.resultsRoot.innerHTML = "";
+    rows.forEach((r, idx) => {
+      const pct = Math.round(((r.s - min) / span) * 100);
+      const card = document.createElement("article");
+      card.className = "result-card" + (idx < 3 ? " top" : "");
+      card.innerHTML = `
+        <div class="rank">${idx < 3 ? "Top match" : "Match"} · #${idx + 1}</div>
+        <h3>${r.name}</h3>
+        <span class="college-tag">${r.college}</span>
+        <p class="desc">${r.desc}</p>
+        <div class="fit-row">
+          <div class="fit-bar-wrap"><div class="fit-bar" style="width:${pct}%"></div></div>
+          <span class="fit-pct">${pct}%</span>
+        </div>
+      `;
+      el.resultsRoot.appendChild(card);
+    });
+  }
+
+  el.btnQuiz.addEventListener("click", () => {
+    resetScores();
+    quizIndex = 0;
+    showPhase("quiz");
+    renderQuizQuestion(0);
+  });
+
+  el.btnOver.addEventListener("click", () => {
+    crossed = new Set();
+    renderColleges();
+    showPhase("elim");
+  });
+
+  renderColleges();
+  showPhase("elim");
+})();
+  </script>
+</body>
+</html>
